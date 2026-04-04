@@ -1,0 +1,32 @@
+<% content_for :title, "Todo" %>
+
+<div class="page-header">
+  <h1>Todo</h1>
+</div>
+
+<div class="tasks-layout">
+  <%# Form to create task %>
+  <div class="task-form-panel">
+    <div class="card">
+      <div class="card-header"><h3>Tạo Task mới</h3></div>
+      <div class="card-body">
+        <turbo-frame id="task_form">
+          <%= render "tasks/form", task: @task %>
+        </turbo-frame>
+      </div>
+    </div>
+  </div>
+
+  <%# Task list %>
+  <div class="task-list-panel">
+    <turbo-frame id="task_list">
+      <% if @tasks.empty? %>
+        <p class="text-muted text-center mt-4">Chưa có task nào.</p>
+      <% else %>
+        <% @tasks.each do |task| %>
+          <%= render "tasks/task", task: task %>
+        <% end %>
+      <% end %>
+    </turbo-frame>
+  </div>
+</div>

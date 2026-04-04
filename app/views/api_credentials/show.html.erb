@@ -1,0 +1,24 @@
+<% content_for :title, "API Credentials" %>
+
+<div class="page-header">
+  <h1>Cài đặt API</h1>
+  <%= link_to "Chỉnh sửa", edit_api_credential_path, class: "btn btn-primary" %>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <% if @credential.persisted? %>
+      <div class="credential-row">
+        <label>App ID</label>
+        <span><%= @credential.app_id %></span>
+      </div>
+      <div class="credential-row">
+        <label>Token</label>
+        <span><%= @credential.token_present? ? "••••••••••••" : "Chưa cấu hình" %></span>
+      </div>
+    <% else %>
+      <p class="text-muted">Chưa cấu hình API credentials.</p>
+      <%= link_to "Cài đặt ngay", edit_api_credential_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+</div>

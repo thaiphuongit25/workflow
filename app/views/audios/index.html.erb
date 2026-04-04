@@ -1,0 +1,203 @@
+<% content_for :title, "Audio" %>
+
+<div class="audio-page">
+  <%# Header %>
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Audio Studio</h1>
+      <p class="audio-page-sub">Chuyển văn bản thành giọng nói</p>
+    </div>
+    <div class="audio-page-actions">
+      <% unless current_user.api_credential&.token_present? %>
+        <div class="inline-alert">
+          ⚠ Chưa cấu hình API.
+          <%= link_to "Cài đặt ngay →", edit_api_credential_path %>
+        </div>
+      <% end %>
+      <%= link_to "⚙ API Credentials", edit_api_credential_path, class: "btn btn-sm btn-outline" %>
+    </div>
+  </div>
+
+  <div class="audio-layout">
+    <%# ── LEFT: Create form ── %>
+    <div class="audio-form-panel"
+         data-controller="select-search txt-upload"
+         data-select-search-voices-url-value="<%= voices_audios_path %>">
+
+      <%# Section: Voice settings %>
+      <div class="form-section">
+        <div class="form-section-title">Cài đặt giọng đọc</div>
+
+        <div class="form-row-2">
+          <%# Language select %>
+          <div class="form-group">
+            <label class="form-label">Ngôn ngữ</label>
+            <select class="form-control"
+                    data-select-search-target="language"
+                    data-action="change->select-search#onLanguageChange">
+              <% Language.all.each do |lang| %>
+                <option value="<%= lang.code %>"
+                        <%= "selected" if lang.code == "vi-VN" %>>
+                  <%= lang.label %>
+                </option>
+              <% end %>
+            </select>
+          </div>
+
+          <%# Voice ownership select %>
+          <div class="form-group">
+            <label class="form-label">Loại giọng</label>
+            <select class="form-control"
+                    data-select-search-target="ownership"
+                    data-action="change->select-search#onOwnershipChange">
+              <% VoiceOwnership.all.each do |vo| %>
+                <option value="<%= vo.code %>"><%= vo.label %></option>
+              <% end %>
+            </select>
+          </div>
+        </div>
+
+        <%# Voice search + select %>
+        <div class="form-group">
+          <label class="form-label">Giọng đọc</label>
+
+          <%# Selected voice display (shown after pick) %>
+          <div data-select-search-target="selectedDisplay" style="display:none" class="mb-1"></div>
+
+          <div class="voice-search-wrap">
+            <input type="text"
+                   class="form-control voice-search-input"
+                   placeholder="🔍 Lọc nhanh theo tên / code..."
+                   data-select-search-target="search"
+                   data-action="input->select-search#filter">
+            <div class="voice-select-wrap">
+              <select id="voice_code_select"
+                      class="form-control"
+                      data-select-search-target="select"
+                      data-action="change->select-search#onVoiceChange">
+                <option value="">-- Chọn giọng --</option>
+              </select>
+              <div class="voice-load-status" data-select-search-target="status"></div>
+            </div>
+          </div>
+
+          <div class="voice-actions">
+            <button type="button" class="btn btn-sm btn-outline"
+                    data-action="click->select-search#loadVoices"
+                    data-select-search-target="loadBtn">
+              ↻ Tải danh sách giọng
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost"
+                    data-action="click->select-search#openFavoriteModal">
+              ☆ Lưu yêu thích
+            </button>
+          </div>
+        </div>
+
+        <%# Speed rate %>
+        <div class="form-group">
+          <label class="form-label">
+            Tốc độ đọc:
+            <strong><span id="speed_display">1.0</span>x</strong>
+          </label>
+          <input type="range" name="speed_rate" id="speed_rate_input"
+                 min="0.5" max="2.0" step="0.1" value="1.0"
+                 class="slider"
+                 data-controller="slider"
+                 data-slider-output-selector-value="#speed_display">
+          <div class="slider-labels">
+            <span>0.5x</span><span>1.0x</span><span>2.0x</span>
+          </div>
+        </div>
+      </div>
+
+      <%# Section: Input text %>
+      <%= form_with url: audio_batches_path, method: :post,
+          id: "audio_create_form",
+          data: { controller: "form-submit" } do |f| %>
+
+        <%# Pass voice_code & speed_rate from outside the form via hidden fields %>
+        <input type="hidden" name="voice_code" data-select-search-target="hiddenVoice">
+        <input type="hidden" name="speed_rate"  value="1.0"   data-slider-hidden-target>
+
+        <div class="form-section">
+          <div class="form-section-title">
+            Nội dung văn bản
+            <span class="form-section-hint">mỗi dòng = 1 file audio</span>
+          </div>
+
+          <%# TXT upload zone %>
+          <div class="upload-zone"
+               data-txt-upload-target="zone"
+               data-action="dragover->txt-upload#dragover dragleave->txt-upload#dragleave drop->txt-upload#drop">
+            <input type="file" accept=".txt"
+                   class="upload-input"
+                   data-txt-upload-target="fileInput"
+                   data-action="change->txt-upload#fileSelected">
+            <div class="upload-zone-inner" data-action="click->txt-upload#triggerInput">
+              <span class="upload-icon">📄</span>
+              <span>Kéo thả file <strong>.txt</strong> hoặc <u>click để chọn</u></span>
+              <span class="upload-hint" data-txt-upload-target="hint">
+                Nội dung sẽ được điền vào ô bên dưới
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <%= text_area_tag :input_text, nil,
+                rows: 8, class: "form-control textarea-content",
+                placeholder: "Nhập văn bản tại đây...\nMỗi dòng sẽ tạo 1 file audio riêng.",
+                data: { txt_upload_target: "textarea", action: "input->txt-upload#updateLineCount" },
+                required: true %>
+            <div class="textarea-meta" data-txt-upload-target="lineCount">0 dòng</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-create-audio"
+                data-form-submit-target="button"
+                data-disable-with="⏳ Đang xử lý...">
+          ▶ Tạo Audio
+        </button>
+      <% end %>
+
+      <%# Section: Favorite voices %>
+      <div class="form-section mt-2">
+        <div class="form-section-title">Giọng yêu thích</div>
+        <div id="favorite_voices_list" class="favorite-voices-list">
+          <% favs = current_user.favorite_voices.order(created_at: :desc) %>
+          <% if favs.empty? %>
+            <p class="empty-hint">Chưa có giọng yêu thích nào.</p>
+          <% else %>
+            <% favs.each do |fav| %>
+              <%= render "favorite_voices/favorite_voice", fav: fav %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <%# ── RIGHT: Batch results ── %>
+    <div class="audio-batches-panel">
+      <div class="batches-header">
+        <span class="batches-title">Kết quả</span>
+        <span class="batches-count text-muted text-sm">
+          <%= pluralize(@audio_batches.size, "batch") %>
+        </span>
+      </div>
+
+      <div id="audio_batches_list">
+        <div id="audio_batches_empty" class="empty-state">
+          <div class="empty-state-icon">🎙</div>
+          <p>Chưa có audio nào.</p>
+          <p class="text-muted text-sm">Nhập văn bản và nhấn "Tạo Audio" để bắt đầu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Favorite Voice Modal %>
+<div id="favorite_modal" style="display:none">
+  <%= render "favorite_voices/modal", favorite: FavoriteVoice.new %>
+</div>
+

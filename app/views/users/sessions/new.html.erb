@@ -1,0 +1,36 @@
+<div class="login-page">
+  <div class="login-box">
+    <h1 class="login-title">Workflow</h1>
+    <p class="login-subtitle">Đăng nhập để tiếp tục</p>
+
+    <% if flash[:alert] %>
+      <div class="alert alert-danger"><%= flash[:alert] %></div>
+    <% end %>
+
+    <%# data-turbo="false" — required for Devise sessions to work with Turbo %>
+    <%= form_with url: user_session_path, method: :post,
+        data: { turbo: false } do |f| %>
+
+      <div class="form-group">
+        <%= f.label :email, "Email" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email",
+            class: "form-control", placeholder: "admin@example.com",
+            name: "user[email]" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password, "Mật khẩu" %>
+        <%= f.password_field :password, autocomplete: "current-password",
+            class: "form-control", placeholder: "••••••",
+            name: "user[password]" %>
+      </div>
+
+      <div class="form-check">
+        <%= f.check_box :remember_me, name: "user[remember_me]" %>
+        <%= f.label :remember_me, "Ghi nhớ đăng nhập" %>
+      </div>
+
+      <%= f.submit "Đăng nhập", class: "btn btn-primary btn-block" %>
+    <% end %>
+  </div>
+</div>

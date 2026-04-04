@@ -1,14 +1,36 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  devise_for :users, controllers: {
+    sessions: "users/sessions"
+  }
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  authenticated :user do
+    root to: "home#index", as: :authenticated_root
+  end
+
+  root to: redirect("/users/sign_in")
+
+  # Audio module
+  resources :audios, only: %i[index] do
+    collection do
+      get :voices
+    end
+  end
+
+  resources :audio_batches, only: %i[create show] do
+    member do
+      post :retry_item
+      post :merge
+    end
+  end
+
+  resources :favorite_voices, only: %i[create destroy]
+
+  # API credential (single per user)
+  resource :api_credential, only: %i[show edit update]
+
+  # Todo module
+  resources :tasks
+
+  # Health check
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end

@@ -11,19 +11,56 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
   <body>
-    <%= yield %>
+    <% if user_signed_in? %>
+      <div class="app-layout">
+        <%# Sidebar 150px %>
+        <aside class="sidebar">
+          <div class="sidebar-brand">WF</div>
+          <nav class="sidebar-nav">
+            <%= link_to "Trang chủ", authenticated_root_path,
+                class: "sidebar-link #{current_page?(authenticated_root_path) ? "active" : ""}" %>
+            <%= link_to "Audio", audios_path,
+                class: "sidebar-link #{%w[audios audio_batches].include?(controller_name) ? "active" : ""}" %>
+            <%= link_to "Todo", tasks_path,
+                class: "sidebar-link #{controller_name == "tasks" ? "active" : ""}" %>
+          </nav>
+          <div class="sidebar-footer">
+            <span class="sidebar-email" title="<%= current_user.email %>">
+              <%= current_user.email.split("@").first %>
+            </span>
+            <%= link_to "Thoát", destroy_user_session_path,
+                class: "sidebar-link sidebar-logout",
+                data: { turbo_method: :delete } %>
+          </div>
+        </aside>
+
+        <%# Main content %>
+        <main class="main-content <%= "main-content--full" if controller_name.in?(%w[audios audio_batches]) %>">
+          <div id="flash_messages">
+            <% flash.each do |type, msg| %>
+              <div class="toast toast-<%= type %>"
+                   data-controller="toast"
+                   data-action="click->toast#dismiss">
+                <%= msg %>
+                <button class="toast-close" data-action="click->toast#dismiss">&times;</button>
+              </div>
+            <% end %>
+          </div>
+
+          <%= yield %>
+        </main>
+      </div>
+    <% else %>
+      <%= yield %>
+    <% end %>
   </body>
 </html>

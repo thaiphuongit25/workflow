@@ -1,0 +1,10 @@
+<% content_for :title, "Sửa Task" %>
+
+<turbo-frame id="task_form">
+  <div class="card">
+    <div class="card-header"><h3>Sửa Task</h3></div>
+    <div class="card-body">
+      <%= render "tasks/form", task: @task %>
+    </div>
+  </div>
+</turbo-frame>

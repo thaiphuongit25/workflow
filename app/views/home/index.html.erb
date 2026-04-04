@@ -1,0 +1,55 @@
+<% content_for :title, "Trang chủ" %>
+
+<div class="page-header">
+  <h1>Trang chủ</h1>
+  <p class="text-muted">Xin chào, <%= current_user.email %></p>
+</div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <div class="card-header">
+      <h3>Audio gần đây</h3>
+      <%= link_to "Xem tất cả", audios_path, class: "btn btn-sm btn-outline" %>
+    </div>
+    <div class="card-body">
+      <% if @recent_batches.empty? %>
+        <p class="text-muted">Chưa có audio nào.</p>
+      <% else %>
+        <ul class="list-simple">
+          <% @recent_batches.each do |batch| %>
+            <li class="list-item">
+              <span class="badge badge-<%= batch.status %>"><%= batch.status %></span>
+              <span><%= batch.voice_code %> — <%= batch.total_items %> dòng</span>
+              <span class="text-muted text-sm"><%= time_ago_in_words(batch.created_at) %> trước</span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Tasks sắp hết hạn</h3>
+      <%= link_to "Quản lý tasks", tasks_path, class: "btn btn-sm btn-outline" %>
+    </div>
+    <div class="card-body">
+      <% if @pending_tasks.empty? %>
+        <p class="text-muted">Không có task nào sắp hết hạn.</p>
+      <% else %>
+        <ul class="list-simple">
+          <% @pending_tasks.each do |task| %>
+            <li class="list-item <%= task.deadline_css_class %>">
+              <span class="task-title"><%= task.title %></span>
+              <% if task.deadline %>
+                <span class="task-deadline text-sm">
+                  <%= task.overdue? ? "Quá hạn" : task.deadline.strftime("%d/%m/%Y") %>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+  </div>
+</div>

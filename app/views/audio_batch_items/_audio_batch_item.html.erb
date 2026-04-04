@@ -1,0 +1,38 @@
+<div class="audio-item" id="item_<%= item.id %>">
+  <div class="audio-item-header">
+    <span class="audio-item-num">#<%= item.position %></span>
+    <span class="badge badge-<%= item.status %>"><%= item.status %></span>
+    <span class="audio-item-text"><%= truncate(item.input_text, length: 60) %></span>
+  </div>
+
+  <% if item.success? && item.file_url.present? %>
+    <div class="audio-player" data-controller="audio-player">
+      <audio controls preload="none" class="audio-element" data-audio-player-target="player">
+        <source src="<%= item.file_url %>" type="audio/mpeg">
+      </audio>
+      <div class="audio-actions">
+        <span class="text-sm text-muted"><%= audio&.filename || "#{item.position}.mp3" %></span>
+        <%= link_to "Tải về", item.file_url, class: "btn btn-sm btn-outline",
+            download: audio&.filename || "#{item.position}.mp3",
+            target: "_blank" %>
+      </div>
+    </div>
+  <% elsif item.failed? %>
+    <div class="audio-item-error">
+      <span class="text-danger">Tạo audio thất bại</span>
+      <% if item.error_message.present? %>
+        <span class="text-muted text-sm"><%= item.error_message %></span>
+      <% end %>
+      <%= button_to "Thử lại", retry_item_audio_batch_path(item.audio_batch_id, item_id: item.id),
+          method: :post, class: "btn btn-sm btn-warning",
+          data: { turbo_stream: true } %>
+    </div>
+  <% elsif item.pending? || item.processing? %>
+    <div class="audio-item-loading">
+      <span class="spinner"></span>
+      <span class="text-muted text-sm">
+        <%= item.processing? ? "Đang xử lý..." : "Chờ xử lý..." %>
+      </span>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,8 @@
+<div class="progress-bar-wrap">
+  <div class="progress-bar" style="width:<%= batch.progress_percent %>%"></div>
+  <span class="progress-text">
+    <%= batch.done_items %> / <%= batch.total_items %>
+    <% if batch.failed? %> — <span class="text-danger">Thất bại</span><% end %>
+    <% if batch.success? %> — <span class="text-success">Hoàn thành</span><% end %>
+  </span>
+</div>

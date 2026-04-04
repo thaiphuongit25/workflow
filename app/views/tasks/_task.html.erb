@@ -1,0 +1,40 @@
+<div class="task-card <%= task.deadline_css_class %>" id="task_<%= task.id %>">
+  <div class="task-card-header">
+    <div class="task-info">
+      <span class="badge badge-task-<%= task.status %>"><%= task.status.humanize %></span>
+      <strong class="task-title <%= "line-through" if task.status == "done" %>">
+        <%= task.title %>
+      </strong>
+    </div>
+    <div class="task-actions">
+      <% if task.status != "done" %>
+        <%= button_to "Hoàn thành",
+            task_path(task, task: { status: "done" }),
+            method: :patch,
+            class: "btn btn-sm btn-success",
+            data: { turbo_stream: true } %>
+      <% end %>
+      <%= link_to "Sửa", edit_task_path(task), class: "btn btn-sm btn-outline",
+          data: { turbo_frame: "task_form" } %>
+      <%= button_to "Xóa", task_path(task), method: :delete,
+          class: "btn btn-sm btn-danger",
+          data: { turbo_stream: true, turbo_confirm: "Xóa task này?" } %>
+    </div>
+  </div>
+
+  <% if task.description.present? %>
+    <p class="task-description text-muted"><%= task.description %></p>
+  <% end %>
+
+  <% if task.deadline.present? %>
+    <div class="task-deadline text-sm <%= task.deadline_css_class %>">
+      <% if task.overdue? %>
+        Quá hạn: <%= task.deadline.strftime("%d/%m/%Y %H:%M") %>
+      <% elsif task.near_deadline? %>
+        Sắp hết hạn: <%= task.deadline.strftime("%d/%m/%Y %H:%M") %>
+      <% else %>
+        Deadline: <%= task.deadline.strftime("%d/%m/%Y %H:%M") %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

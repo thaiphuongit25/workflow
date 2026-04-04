@@ -1,0 +1,427 @@
+You are a senior Ruby on Rails developer (10+ years experience), specializing in Hotwire (Turbo + Stimulus) and clean backend architecture.
+
+Build a production-ready Rails application with the following requirements.
+
+---
+
+# 1. AUTHENTICATION
+
+* Implement login using:
+
+  * email
+  * password (Devise)
+
+* Only logged-in users can access the system.
+
+---
+
+# 2. DATABASE SEED (VERY IMPORTANT)
+
+Create seed data for initial setup:
+
+## 2.1 Default User (for login)
+
+* email: [admin@example.com](mailto:admin@example.com)
+* password: 123456
+
+---
+
+## 2.2 Languages
+
+Seed:
+
+* { label: "Việt Nam", code: "vi-VN" }
+* { label: "English (US)", code: "en-US" }
+
+---
+
+## 2.3 Voice Ownerships
+
+Seed:
+* { label: "Giọng VBB", code: "VBEE" }
+* { label: "Giọng cộng đồng", code: "COMMUNITY" }
+* { label: "Giọng cá nhân", code: "PERSONAL" }
+
+
+# 3. UI (HOTWIRE ONLY)
+
+Use:
+
+* ERB templates
+* Turbo Frames + Turbo Streams
+* StimulusJS
+
+## Layout:
+
+* Sidebar (150px)
+
+  * Trang chủ
+  * Audio
+  * Todo
+
+---
+
+# 4. AUDIO MODULE
+
+## 4.1 API CONFIG
+
+User inputs:
+
+* app_id
+* token (Bearer)
+
+Store in database (api_credentials table)
+
+---
+
+## 4.2 VOICE API (READ)
+
+GET voices:
+
+curl:
+https://vbee.vn/api/public/v1/voices?voiceOwnership=VBEE&languageCode=vi-VN&code=...
+
+Headers:
+
+* app-id
+* Authorization (Bearer token)
+
+Use this API to:
+
+* Populate voice select
+* Enable search by voice_code
+
+---
+
+## 4.3 SAVE FAVORITE VOICE
+
+* When user selects voice:
+
+  * Show confirm modal
+  * Input: note
+  * Save to database
+
+---
+
+## 4.4 CREATE AUDIO API (IMPORTANT)
+
+POST:
+https://vbee.vn/api/v1/tts
+
+Headers:
+
+* app_id
+* Authorization
+* Content-Type: application/json
+
+Body:
+{
+"app_id": "...",
+"response_type": "direct",
+"callback_url": "https://localhost:3000/callback",
+"input_text": "...",
+"voice_code": "...",
+"audio_type": "mp3",
+"bitrate": 128,
+"speed_rate": "1.0"
+}
+
+---
+
+## 4.5 AUDIO PROCESSING FLOW
+
+* If multiple lines input:
+  → Process sequentially
+
+* For each item:
+
+  1. Send request to Vbee API
+  2. Receive audio
+  3. Save file (local or ActiveStorage)
+
+---
+
+## 4.6 BACKGROUND JOB (RECOMMENDED)
+
+* Use Sidekiq or ActiveJob
+
+Flow:
+
+* Create audio_batch
+* Push jobs for each line
+* Update status:
+
+  * pending
+  * success
+  * failed
+
+---
+
+## 4.7 ERROR HANDLING
+
+* If 1 audio fails:
+
+  * Stop processing
+  * Mark failed
+  * Show retry button
+
+---
+
+## 4.8 MERGE AUDIO
+
+* Merge multiple MP3 files into one
+* Use:
+
+  * ffmpeg (recommended)
+
+---
+
+# 5. TODO MODULE
+
+* CRUD tasks with:
+
+  * title
+  * description
+  * deadline
+  * status
+
+* Highlight:
+
+  * Near deadline → warning
+  * Overdue → danger
+
+---
+
+# 6. DATABASE DESIGN
+
+Tables:
+
+users
+api_credentials
+languages
+voice_ownerships
+favorite_voices
+audios
+audio_batches
+audio_batch_items
+tasks
+
+Include:
+
+* proper relations
+* indexes
+* validations
+
+---
+
+# 7. HOTWIRE USAGE
+
+* Turbo Frames:
+
+  * audio list
+  * task list
+
+* Turbo Streams:
+
+  * append audio
+  * update status
+  * remove item
+
+* Stimulus:
+
+  * modal
+  * slider
+  * select search
+  * file upload
+
+---
+
+# 8. UX
+
+* Loading states
+* Disable button on submit
+* Toast messages
+* Confirmation modal
+
+---
+
+# 9. SECURITY
+
+* Encrypt API token
+* Validate inputs
+* Protect endpoints
+
+# 10. XỬ LÝ RESPONSE API VBEE (CHỈ LẤY FIELD CẦN THIẾT)
+
+---
+
+## 10.1 GET VOICES API
+
+Response:
+{
+"result": {
+"voices": []
+},
+"status": 1
+}
+
+### Yêu cầu xử lý:
+
+* Chỉ cần sử dụng:
+
+  * result.voices
+
+* Bỏ qua:
+
+  * pagination
+  * status (chỉ check == 1)
+
+---
+
+### Mapping dữ liệu cần dùng:
+
+Mỗi voice item cần lấy:
+
+* voice_code → dùng cho select
+* (optional) name / display name nếu API có
+
+---
+
+### UI Requirement:
+
+* Populate vào select:
+
+  * value: voice_code
+  * label: voice_code (hoặc name nếu có)
+
+* Cho phép search theo:
+
+  * voice_code
+
+---
+
+## 10.2 CREATE AUDIO API (TTS)
+
+Response:
+{
+"result": {
+"audio_link": "...",
+"audio_type": "mp3",
+"bitrate": 128,
+"characters": 128,
+"created_at": "...",
+"request_id": "...",
+"speed_rate": "1.0",
+"status": "SUCCESS",
+"voice_code": "..."
+},
+"status": 1
+}
+
+---
+
+### Chỉ sử dụng các field sau:
+
+* audio_link → URL file audio (QUAN TRỌNG NHẤT)
+* status → kiểm tra SUCCESS / FAIL
+* voice_code → lưu lại
+* created_at → optional (log/debug)
+
+---
+
+### Logic xử lý:
+
+IF:
+
+* status == 1 AND result.status == "SUCCESS"
+  → SUCCESS
+
+ELSE:
+→ FAIL
+
+---
+
+## 10.3 LƯU DATABASE (TABLE audios)
+
+Chỉ cần lưu:
+
+* user_id
+* input_text
+* voice_code
+* speed_rate
+* file_url (audio_link)
+* status (success / failed)
+* request_id (optional, để debug)
+
+---
+
+## 10.4 UI SAU KHI TẠO AUDIO
+
+Sau khi API trả về:
+
+### Nếu SUCCESS:
+
+* Append vào danh sách audio:
+
+  * Tên file: 1.mp3, 2.mp3...
+  * Audio player (dùng audio_link)
+  * Nút:
+
+    * Play
+    * Download (direct link)
+
+---
+
+### Nếu FAIL:
+
+* Hiển thị lỗi:
+
+  * "Tạo audio thất bại"
+
+* Hiển thị nút:
+
+  * "Thử lại"
+
+---
+
+## 10.5 KHÔNG CẦN LÀM
+
+Để tránh over-engineering:
+
+* ❌ Không cần dùng:
+
+  * timestamp_words
+  * sample_rate
+  * characters
+  * pagination
+
+* ❌ Không cần parse audio binary
+  → dùng trực tiếp audio_link
+
+---
+
+## 10.6 GỢI Ý THỰC TẾ (IMPORTANT)
+
+* Không tải file về server nếu không cần
+  → dùng audio_link trực tiếp (CDN của Vbee)
+
+---
+
+
+---
+
+# OUTPUT
+
+Provide:
+
+1. Rails migrations
+2. Seeds file
+3. Models + associations
+4. Service object for Vbee API
+5. Background job example
+6. ERB UI sample
+7. Stimulus controller sample
+
+Code must be clean and production-ready.
+
+---

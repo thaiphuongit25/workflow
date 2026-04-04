@@ -1,0 +1,12 @@
+<div class="favorite-voice-item" id="favorite_voice_<%= fav.id %>">
+  <div>
+    <strong><%= fav.voice_code %></strong>
+    <span class="badge"><%= fav.voice_ownership %></span>
+    <% if fav.note.present? %>
+      <span class="text-muted text-sm">— <%= fav.note %></span>
+    <% end %>
+  </div>
+  <%= button_to "Xóa", favorite_voice_path(fav), method: :delete,
+      class: "btn btn-sm btn-danger",
+      data: { turbo_stream: true, turbo_confirm: "Xóa giọng yêu thích này?" } %>
+</div>

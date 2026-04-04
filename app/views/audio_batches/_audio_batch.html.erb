@@ -1,0 +1,30 @@
+<%# Subscribe to real-time updates for this batch %>
+<%= turbo_stream_from "audio_batch_#{batch.id}" %>
+
+<div class="batch-card" id="batch_<%= batch.id %>">
+  <div class="batch-header">
+    <div class="batch-header-info">
+      <span class="badge badge-<%= batch.status %>"><%= batch.status %></span>
+      <strong>Giọng: <%= batch.voice_code %></strong>
+      <span class="text-muted text-sm">— Tốc độ <%= batch.speed_rate %>x</span>
+    </div>
+    <span class="text-muted text-sm"><%= batch.created_at.strftime("%d/%m/%Y %H:%M") %></span>
+  </div>
+
+  <%# Progress bar + merge button — replaced in real-time %>
+  <div id="batch_progress_<%= batch.id %>">
+    <%= render "audio_batches/progress", batch: batch %>
+  </div>
+
+  <%# Merge section — replaced in real-time %>
+  <%= render "audio_batches/merge_section",
+      batch: batch, merge_state: :initial, merge_payload: nil %>
+
+  <%# Audio items — replaced in real-time %>
+  <div id="audio_items_<%= batch.id %>">
+    <% batch.audio_batch_items.order(:position).each do |item| %>
+      <% audio = Audio.find_by(audio_batch: batch, position: item.position) %>
+      <%= render "audio_batch_items/audio_batch_item", item: item, audio: audio %>
+    <% end %>
+  </div>
+</div>

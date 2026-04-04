@@ -1,2 +1,28 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+
+# Run Rails server + SolidQueue worker in parallel
+# Usage: bin/dev
+
+require "open3"
+
+server_cmd = ["./bin/rails", "server"]
+worker_cmd = ["./bin/rails", "solid_queue:start"]
+
+procs = [
+  { name: "web",    cmd: server_cmd },
+  { name: "worker", cmd: worker_cmd }
+]
+
+threads = procs.map do |p|
+  Thread.new do
+    Open3.popen2e(*p[:cmd]) do |_stdin, stdout_err, wait_thr|
+      stdout_err.each_line { |line| puts "[#{p[:name]}] #{line}" }
+      wait_thr.value
+    end
+  end
+end
+
+trap("INT")  { threads.each(&:kill); exit }
+trap("TERM") { threads.each(&:kill); exit }
+
+threads.each(&:join)

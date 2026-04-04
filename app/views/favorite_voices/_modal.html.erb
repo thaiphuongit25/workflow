@@ -1,0 +1,46 @@
+<div id="favorite_modal"
+     class="modal-overlay"
+     data-controller="modal"
+     data-action="click->modal#closeOnBackdrop keydown.esc@document->modal#close">
+  <div class="modal-box" data-modal-target="box">
+    <div class="modal-header">
+      <h3>Lưu giọng yêu thích</h3>
+      <button type="button" class="modal-close" data-action="click->modal#close">&times;</button>
+    </div>
+
+    <%= form_with model: favorite, url: favorite_voices_path,
+        data: { controller: "form-submit", turbo_stream: true } do |f| %>
+
+      <div class="modal-body">
+        <% if favorite.errors.any? %>
+          <div class="alert alert-danger">
+            <% favorite.errors.full_messages.each do |msg| %>
+              <div><%= msg %></div>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= f.hidden_field :voice_code, value: favorite.voice_code %>
+        <%= f.hidden_field :language_code, value: favorite.language_code || "vi-VN" %>
+        <%= f.hidden_field :voice_ownership, value: favorite.voice_ownership || "VBEE" %>
+
+        <div class="form-group">
+          <label>Giọng</label>
+          <input type="text" class="form-control" value="<%= favorite.voice_code %>" readonly>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :note, "Ghi chú" %>
+          <%= f.text_area :note, rows: 2, class: "form-control",
+              placeholder: "Ghi chú về giọng này..." %>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-action="click->modal#close">Hủy</button>
+        <%= f.submit "Lưu yêu thích", class: "btn btn-primary",
+            data: { "form-submit-target": "button", disable_with: "Đang lưu..." } %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<%= form_with model: task,
+    data: { controller: "form-submit", turbo_stream: true } do |f| %>
+
+  <% if task.errors.any? %>
+    <div class="alert alert-danger">
+      <% task.errors.full_messages.each do |msg| %>
+        <div><%= msg %></div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :title, "Tiêu đề *" %>
+    <%= f.text_field :title, class: "form-control", placeholder: "Tiêu đề task", required: true %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :description, "Mô tả" %>
+    <%= f.text_area :description, rows: 3, class: "form-control", placeholder: "Mô tả chi tiết..." %>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group" style="flex:1">
+      <%= f.label :deadline, "Deadline" %>
+      <%= f.datetime_local_field :deadline, class: "form-control" %>
+    </div>
+
+    <div class="form-group" style="width:150px">
+      <%= f.label :status, "Trạng thái" %>
+      <%= f.select :status, [["Todo", "todo"], ["Đang làm", "in_progress"], ["Hoàn thành", "done"]],
+          {}, class: "form-control" %>
+    </div>
+  </div>
+
+  <%= f.submit task.persisted? ? "Cập nhật" : "Tạo Task",
+      class: "btn btn-primary",
+      data: { "form-submit-target": "button", disable_with: "Đang lưu..." } %>
+
+  <% if task.persisted? %>
+    <%= link_to "Hủy", tasks_path, class: "btn btn-outline",
+        data: { turbo_frame: "task_form" } %>
+  <% end %>
+<% end %>

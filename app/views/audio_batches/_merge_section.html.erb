@@ -1,0 +1,56 @@
+<div id="batch_merge_<%= batch.id %>" class="merge-section">
+  <% if merge_state == :done %>
+    <div class="merge-result">
+      <span class="merge-icon">🎵</span>
+      <span class="merge-label">Đã nối xong:</span>
+      <audio controls preload="none" class="merge-audio">
+        <source src="<%= merge_payload %>" type="audio/mpeg">
+      </audio>
+      <%= link_to "⬇ Tải file nối", merge_payload,
+          class: "btn btn-sm btn-primary",
+          download: "merged_batch_#{batch.id}.mp3",
+          target: "_blank" %>
+    </div>
+
+  <% elsif merge_state == :merging %>
+    <div class="merge-pending">
+      <span class="spinner"></span>
+      <span class="text-muted text-sm"><%= merge_payload %></span>
+    </div>
+
+  <% elsif merge_state == :error %>
+    <div class="merge-controls">
+      <span class="text-danger text-sm">⚠ <%= merge_payload %></span>
+      <%= form_with url: merge_audio_batch_path(batch), method: :post,
+          data: { turbo_stream: true } do |f| %>
+        <%= f.select :clip_duration, [["6s", 6], ["8s", 8], ["10s", 10]], { selected: 8 },
+            class: "select-duration" %>
+        <%= f.submit "↻ Thử lại", class: "btn btn-sm btn-warning" %>
+      <% end %>
+    </div>
+
+  <% elsif batch.success? %>
+    <% if batch.merged_url.present? %>
+      <div class="merge-result">
+        <span class="merge-icon">🎵</span>
+        <span class="merge-label">File đã nối:</span>
+        <audio controls preload="none" class="merge-audio">
+          <source src="<%= batch.merged_url %>" type="audio/mpeg">
+        </audio>
+        <%= link_to "⬇ Tải file nối", batch.merged_url,
+            class: "btn btn-sm btn-primary",
+            download: "merged_batch_#{batch.id}.mp3",
+            target: "_blank" %>
+      </div>
+    <% else %>
+      <div class="merge-controls">
+        <%= form_with url: merge_audio_batch_path(batch), method: :post,
+            data: { turbo_stream: true } do |f| %>
+          <%= f.select :clip_duration, [["6s", 6], ["8s", 8], ["10s", 10]], { selected: 8 },
+              class: "select-duration" %>
+          <%= f.submit "🔗 Nối tất cả audio", class: "btn btn-sm btn-merge" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

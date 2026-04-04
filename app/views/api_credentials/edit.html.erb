@@ -1,0 +1,41 @@
+<% content_for :title, "Cài đặt API" %>
+
+<div class="page-header">
+  <h1>Cài đặt API Vbee</h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= form_with model: @credential, url: api_credential_path,
+        method: :patch, data: { controller: "form-submit" } do |f| %>
+
+      <% if @credential.errors.any? %>
+        <div class="alert alert-danger">
+          <% @credential.errors.full_messages.each do |msg| %>
+            <div><%= msg %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :app_id, "App ID *" %>
+        <%= f.text_field :app_id, class: "form-control",
+            placeholder: "Nhập App ID từ Vbee Dashboard", required: true %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :token, "Bearer Token *" %>
+        <%= f.password_field :token, class: "form-control",
+            placeholder: @credential.token_present? ? "Token đã lưu (nhập để thay đổi)" : "Nhập Bearer Token",
+            autocomplete: "new-password" %>
+        <small class="text-muted">Token sẽ được mã hóa trước khi lưu.</small>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "Lưu", class: "btn btn-primary",
+            data: { "form-submit-target": "button", disable_with: "Đang lưu..." } %>
+        <%= link_to "Hủy", api_credential_path, class: "btn btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+</div>

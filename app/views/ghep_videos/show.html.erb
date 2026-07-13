@@ -1,0 +1,167 @@
+<% content_for :title, "Ghép video" %>
+
+<div class="audio-page source-video-page" data-controller="ghep-video">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Ghép video</h1>
+      <p class="audio-page-sub">Preview và copy video/audio theo keyword riêng, output folder riêng cho video và audio</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="alert alert-warning"
+         data-ghep-video-target="unsupportedMessage"
+         style="display:none">
+      Your browser does not support folder access. Please use Chrome or Edge on macOS.
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Source video folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->ghep-video#chooseSourceVideoFolder">
+          Choose Source Video Folder
+        </button>
+        <div class="source-video-status" data-ghep-video-target="videoSourceStatus">
+          Chưa chọn source video folder.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Source audio folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->ghep-video#chooseSourceAudioFolder">
+          Choose Source Audio Folder
+        </button>
+        <div class="source-video-status" data-ghep-video-target="audioSourceStatus">
+          Chưa chọn source audio folder.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Video output folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->ghep-video#chooseVideoOutputFolder">
+          Choose Video Output Folder
+        </button>
+        <div class="source-video-status" data-ghep-video-target="videoOutputStatus">
+          Chưa chọn video output folder.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Audio output folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->ghep-video#chooseAudioOutputFolder">
+          Choose Audio Output Folder
+        </button>
+        <div class="source-video-status" data-ghep-video-target="audioOutputStatus">
+          Chưa chọn audio output folder.
+        </div>
+      </div>
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Video keywords</div>
+        <textarea class="form-control textarea-content"
+                  rows="8"
+                  placeholder="cat walking in garden&#10;cat sleeping on bed"
+                  data-ghep-video-target="videoKeywordText"
+                  data-action="input->ghep-video#updateKeywordCounts"></textarea>
+        <div class="textarea-meta" data-ghep-video-target="videoKeywordCount">Video output count: 0</div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Audio keywords</div>
+        <textarea class="form-control textarea-content"
+                  rows="8"
+                  placeholder="cat purring&#10;soft background music"
+                  data-ghep-video-target="audioKeywordText"
+                  data-action="input->ghep-video#updateKeywordCounts"></textarea>
+        <div class="textarea-meta" data-ghep-video-target="audioKeywordCount">Audio output count: 0</div>
+        <div class="text-muted text-sm mt-1">Audio luôn xử lý mặc định 6 giây.</div>
+      </div>
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Video copy mode</div>
+        <select class="form-control"
+                data-ghep-video-target="clipMode"
+                data-action="change->ghep-video#clipModeChanged">
+          <option value="keep" selected>Giữ nguyên</option>
+          <option value="head">Cắt lấy đầu 6 giây</option>
+          <option value="middle">Cắt lấy giữa 6 giây</option>
+          <option value="middle_7">Cắt lấy giữa 7 giây</option>
+          <option value="tail">Cắt lấy đuôi 6 giây</option>
+          <option value="middle_10">Cắt lấy giữa 10 giây</option>
+        </select>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Duplicate video</div>
+        <select class="form-control"
+                data-ghep-video-target="duplicateMode"
+                data-action="change->ghep-video#duplicateModeChanged">
+          <option value="unique" selected>Không cho phép trùng lặp</option>
+          <option value="duplicate">Cho phép trùng lặp</option>
+        </select>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">History video mode</div>
+        <select class="form-control"
+                data-ghep-video-target="historyMode"
+                data-action="change->ghep-video#historyModeChanged">
+          <option value="limit_20" selected>Chỉ lấy 20% video từ history</option>
+          <option value="all">Lấy all, không check history</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="source-video-actions">
+      <button type="button"
+              class="btn btn-primary"
+              data-action="click->ghep-video#preview"
+              data-ghep-video-target="previewButton">
+        Preview Matches
+      </button>
+      <button type="button"
+              class="btn btn-success"
+              data-action="click->ghep-video#copyVideos"
+              data-ghep-video-target="copyVideosButton"
+              disabled>
+        Copy Videos
+      </button>
+      <button type="button"
+              class="btn btn-success"
+              data-action="click->ghep-video#copyAudios"
+              data-ghep-video-target="copyAudiosButton"
+              disabled>
+        Copy Audios
+      </button>
+      <span class="text-muted text-sm" data-ghep-video-target="status"></span>
+    </div>
+
+    <div class="form-section" data-ghep-video-target="resultPanel" style="display:none">
+      <div class="form-section-title">Result mapping</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>Index</th>
+              <th>Video</th>
+              <th>Audio</th>
+            </tr>
+          </thead>
+          <tbody data-ghep-video-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

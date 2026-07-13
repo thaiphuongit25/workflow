@@ -1,0 +1,106 @@
+<% content_for :title, "Source Audio" %>
+
+<div class="audio-page source-video-page" data-controller="source-audio">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Source Audio</h1>
+      <p class="audio-page-sub">Tìm audio trong source folder theo keyword và copy sang output folder</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="alert alert-warning"
+         data-source-audio-target="unsupportedMessage"
+         style="display:none">
+      Your browser does not support folder access. Please use Chrome or Edge on macOS.
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Source folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->source-audio#chooseSourceFolder">
+          Choose Source Audio Folder
+        </button>
+        <div class="source-video-status" data-source-audio-target="sourceStatus">
+          Chưa chọn source folder.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Output folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->source-audio#chooseOutputFolder">
+          Choose Output Folder
+        </button>
+        <div class="source-video-status" data-source-audio-target="outputStatus">
+          Chưa chọn output folder.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Keywords</div>
+      <div class="form-group">
+        <label class="form-label" for="source-audio-duration">Audio length</label>
+        <select id="source-audio-duration"
+                class="form-control"
+                data-source-audio-target="durationSelect"
+                data-action="change->source-audio#durationChanged">
+          <option value="6" selected>6 giây</option>
+          <option value="7">7 giây</option>
+          <option value="8">8 giây</option>
+          <option value="10">10 giây</option>
+        </select>
+      </div>
+      <textarea class="form-control textarea-content"
+                rows="10"
+                placeholder="cat purring&#10;soft background music&#10;door opening sound"
+                data-source-audio-target="keywordText"
+                data-action="input->source-audio#updateKeywordCount"></textarea>
+      <div class="textarea-meta" data-source-audio-target="keywordCount">Audio output count: 0</div>
+      <div class="text-muted text-sm mt-1">
+        File ngắn hơn số giây đã chọn sẽ được lặp lại cho đủ độ dài. File dài hơn sẽ được bỏ đoạn im lặng và xuất tối đa số giây đã chọn dưới dạng WAV.
+      </div>
+    </div>
+
+    <div class="source-video-actions">
+      <button type="button"
+              class="btn btn-primary"
+              data-action="click->source-audio#preview"
+              data-source-audio-target="previewButton">
+        Preview Matches
+      </button>
+      <button type="button"
+              class="btn btn-success"
+              data-action="click->source-audio#copyAudios"
+              data-source-audio-target="copyButton"
+              disabled>
+        Copy Audios
+      </button>
+      <span class="text-muted text-sm" data-source-audio-target="status"></span>
+    </div>
+
+    <div class="form-section" data-source-audio-target="resultPanel" style="display:none">
+      <div class="form-section-title">Result mapping</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>Index</th>
+              <th>Keyword</th>
+              <th>Source filename</th>
+              <th>Output filename</th>
+              <th>Score</th>
+              <th>Match type</th>
+              <th>Preview / Change</th>
+            </tr>
+          </thead>
+          <tbody data-source-audio-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

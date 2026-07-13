@@ -26,6 +26,9 @@ gem "devise"
 # HTTP client for Vbee API
 gem "faraday"
 
+# Build ZIP fallback downloads for generated audio files
+gem "rubyzip"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

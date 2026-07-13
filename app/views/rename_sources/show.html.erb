@@ -1,0 +1,64 @@
+<% content_for :title, "Rename source" %>
+
+<div class="audio-page source-video-page" data-controller="rename-source">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Rename source</h1>
+      <p class="audio-page-sub">Preview video/audio và rename file trong source folder, giữ nguyên đuôi file gốc</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="alert alert-warning"
+         data-rename-source-target="unsupportedMessage"
+         style="display:none">
+      Your browser does not support folder write access. Please use Chrome or Edge on macOS.
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Source type</div>
+        <select class="form-control"
+                data-rename-source-target="sourceType"
+                data-action="change->rename-source#sourceTypeChanged">
+          <option value="video" selected>Video</option>
+          <option value="audio">Audio</option>
+        </select>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Source folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->rename-source#chooseFolder">
+          Choose Folder
+        </button>
+        <div class="source-video-status" data-rename-source-target="folderStatus">
+          Chưa chọn folder.
+        </div>
+      </div>
+    </div>
+
+    <div class="source-video-actions">
+      <span class="text-muted text-sm" data-rename-source-target="status"></span>
+    </div>
+
+    <div class="form-section" data-rename-source-target="resultPanel" style="display:none">
+      <div class="form-section-title">Files</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Preview</th>
+              <th>Current filename</th>
+              <th>New filename</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody data-rename-source-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

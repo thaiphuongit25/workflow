@@ -1,0 +1,120 @@
+<% content_for :title, "Source video" %>
+
+<div class="audio-page source-video-page" data-controller="source-video">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Source video</h1>
+      <p class="audio-page-sub">Tìm video trong source folder theo keyword và copy sang output folder</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="alert alert-warning"
+         data-source-video-target="unsupportedMessage"
+         style="display:none">
+      Your browser does not support folder access. Please use Chrome or Edge on macOS.
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Source folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->source-video#chooseSourceFolder">
+          Choose Source Video Folder
+        </button>
+        <div class="source-video-status" data-source-video-target="sourceStatus">
+          Chưa chọn source folder.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Output folder</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->source-video#chooseOutputFolder">
+          Choose Output Folder
+        </button>
+        <div class="source-video-status" data-source-video-target="outputStatus">
+          Chưa chọn output folder.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Keywords</div>
+      <textarea class="form-control textarea-content"
+                rows="10"
+                placeholder="cat walking in garden&#10;cat sleeping on bed&#10;cat looking at camera"
+                data-source-video-target="keywordText"
+                data-action="input->source-video#updateKeywordCount"></textarea>
+      <div class="textarea-meta" data-source-video-target="keywordCount">Video output count: 0</div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Copy mode</div>
+      <select class="form-control"
+              data-source-video-target="clipMode">
+        <option value="keep" selected>Giữ nguyên</option>
+        <option value="head">Cắt lấy đầu 6 giây</option>
+        <option value="middle">Cắt lấy giữa 6 giây</option>
+        <option value="tail">Cắt lấy đuôi 6 giây</option>
+        <option value="middle_10">Cắt lấy giữa 10 giây</option>
+      </select>
+      <div class="text-muted text-sm mt-1">
+        Giữ nguyên sẽ copy trực tiếp trong browser. Các mode cắt sẽ upload file đã chọn lên Rails để cắt bằng ffmpeg và xuất MP4.
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Duplicate video</div>
+      <select class="form-control"
+              data-source-video-target="duplicateMode"
+              data-action="change->source-video#duplicateModeChanged">
+        <option value="unique" selected>Không cho phép trùng lặp</option>
+        <option value="duplicate">Cho phép trùng lặp</option>
+      </select>
+      <div class="text-muted text-sm mt-1">
+        Khi cho phép trùng lặp, một source video có thể được dùng cho nhiều keyword nếu số keyword nhiều hơn số video hoặc cùng match tốt nhất.
+      </div>
+    </div>
+
+    <div class="source-video-actions">
+      <button type="button"
+              class="btn btn-primary"
+              data-action="click->source-video#preview"
+              data-source-video-target="previewButton">
+        Preview Matches
+      </button>
+      <button type="button"
+              class="btn btn-success"
+              data-action="click->source-video#copyVideos"
+              data-source-video-target="copyButton"
+              disabled>
+        Copy Videos
+      </button>
+      <span class="text-muted text-sm" data-source-video-target="status"></span>
+    </div>
+
+    <div class="form-section" data-source-video-target="resultPanel" style="display:none">
+      <div class="form-section-title">Result mapping</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>Index</th>
+              <th>Keyword</th>
+              <th>Preview</th>
+              <th>Source filename</th>
+              <th>Output filename</th>
+              <th>Score</th>
+              <th>Match type</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody data-source-video-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

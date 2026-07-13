@@ -32,7 +32,12 @@ export default class extends Controller {
     this.#saveToStorage(code)
   }
 
-  async loadVoices() {
+  searchByCode() {
+    const code = this.hasSearchTarget ? this.searchTarget.value.trim() : ""
+    this.loadVoices({ code: code || undefined })
+  }
+
+  async loadVoices({ code } = {}) {
     const url = this.voicesUrlValue
     if (!url) return
 
@@ -44,6 +49,7 @@ export default class extends Controller {
 
     try {
       const params = new URLSearchParams({ voice_ownership: voiceOwnership, language_code: languageCode })
+      if (code) params.set("code", code)
       const response = await fetch(`${url}?${params}`, { headers: { Accept: "application/json" } })
 
       if (!response.ok) {

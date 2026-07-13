@@ -1,0 +1,41 @@
+<% content_for :title, "Format prompt" %>
+
+<div class="audio-page split-page" data-controller="prompt-formatter">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Format prompt</h1>
+      <p class="audio-page-sub">Chèn ElevenLabs break giữa từng dòng prompt</p>
+    </div>
+  </div>
+
+  <div class="split-layout formatter-layout">
+    <div class="form-section">
+      <div class="form-section-title">Input prompts</div>
+      <textarea class="form-control textarea-content"
+                rows="12"
+                placeholder="Mỗi prompt một dòng..."
+                data-prompt-formatter-target="input"
+                data-action="input->prompt-formatter#format"></textarea>
+      <div class="textarea-meta" data-prompt-formatter-target="count">Prompt count: 0</div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">
+        ElevenLabs output
+        <span class="form-section-hint">&lt;break time=&quot;4.0s&quot; /&gt; giữa các prompt</span>
+      </div>
+      <textarea class="form-control textarea-content"
+                rows="16"
+                readonly
+                data-prompt-formatter-target="output"></textarea>
+      <div class="formatter-actions">
+        <button type="button"
+                class="btn btn-primary"
+                data-action="click->prompt-formatter#copy">
+          Copy output
+        </button>
+        <span class="text-muted text-sm" data-prompt-formatter-target="status"></span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+<% content_for :title, "Split audio ##{@audio_split.id}" %>
+
+<div class="audio-page split-page"
+     data-controller="audio-split"
+     data-audio-split-outputs-url-value="<%= outputs_audio_split_path(@audio_split, format: :json) %>">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Split audio #<%= @audio_split.id %></h1>
+      <p class="audio-page-sub">Theo dõi trạng thái và ghi file MP3 vào folder đã chọn</p>
+    </div>
+    <%= link_to "Tạo job mới", new_audio_split_path, class: "btn btn-outline" %>
+  </div>
+
+  <div class="split-layout">
+    <div class="form-section split-status-panel">
+      <div class="split-status-row">
+        <span>Status:</span>
+        <strong data-audio-split-target="status"><%= @audio_split.status.titleize %></strong>
+      </div>
+      <div class="split-status-row">
+        <span>Prompt count:</span>
+        <strong><%= @audio_split.total_items %></strong>
+      </div>
+      <div class="progress-bar-wrap split-progress">
+        <div class="progress-bar" style="width: <%= @audio_split.progress_percent %>%"></div>
+        <span class="progress-text"><%= @audio_split.progress_percent %>%</span>
+      </div>
+      <div class="split-write-status" data-audio-split-target="writeStatus">
+        Đang chờ backend xử lý audio...
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Output files</div>
+      <div class="split-output-list" data-audio-split-target="outputList">
+        <p class="empty-hint">File output sẽ xuất hiện sau khi xử lý xong.</p>
+      </div>
+    </div>
+
+    <div class="form-section" data-audio-split-target="fallback" style="display:none">
+      <div class="form-section-title">Fallback</div>
+      <p class="text-muted text-sm split-fallback-copy">
+        Browser không hỗ trợ ghi folder, folder permission bị từ chối, hoặc chưa chọn folder output.
+      </p>
+      <a href="#"
+         class="btn btn-primary"
+         data-audio-split-target="downloadZip"
+         download>
+        Download ZIP
+      </a>
+    </div>
+  </div>
+</div>

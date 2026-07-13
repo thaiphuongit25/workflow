@@ -30,6 +30,24 @@
                 class: "sidebar-link #{current_page?(authenticated_root_path) ? "active" : ""}" %>
             <%= link_to "Audio", audios_path,
                 class: "sidebar-link #{%w[audios audio_batches].include?(controller_name) ? "active" : ""}" %>
+            <%= link_to "Split audio", new_audio_split_path,
+                class: "sidebar-link #{controller_name == "audio_splits" ? "active" : ""}" %>
+            <%= link_to "Format prompt", prompt_formatter_path,
+                class: "sidebar-link #{controller_name == "prompt_formatters" ? "active" : ""}" %>
+            <%= link_to "Source video", source_video_path,
+                class: "sidebar-link #{controller_name == "source_videos" ? "active" : ""}" %>
+            <%= link_to "Ghép video", ghep_video_path,
+                class: "sidebar-link #{controller_name == "ghep_videos" ? "active" : ""}" %>
+            <%= link_to "History video", history_videos_path,
+                class: "sidebar-link #{controller_name == "history_videos" ? "active" : ""}" %>
+            <%= link_to "Split video", split_video_path,
+                class: "sidebar-link #{controller_name == "split_videos" ? "active" : ""}" %>
+            <%= link_to "Source Audio", source_audio_path,
+                class: "sidebar-link #{controller_name == "source_audios" ? "active" : ""}" %>
+            <%= link_to "Tool format audio", tool_format_audio_path,
+                class: "sidebar-link #{controller_name == "tool_format_audios" ? "active" : ""}" %>
+            <%= link_to "Rename source", rename_source_path,
+                class: "sidebar-link #{controller_name == "rename_sources" ? "active" : ""}" %>
             <%= link_to "Todo", tasks_path,
                 class: "sidebar-link #{controller_name == "tasks" ? "active" : ""}" %>
           </nav>
@@ -44,7 +62,7 @@
         </aside>
 
         <%# Main content %>
-        <main class="main-content <%= "main-content--full" if controller_name.in?(%w[audios audio_batches]) %>">
+        <main class="main-content <%= "main-content--full" if controller_name.in?(%w[audios audio_batches audio_splits prompt_formatters source_videos ghep_videos history_videos split_videos source_audios tool_format_audios rename_sources]) %>">
           <div id="flash_messages">
             <% flash.each do |type, msg| %>
               <div class="toast toast-<%= type %>"

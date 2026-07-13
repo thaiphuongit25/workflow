@@ -1,0 +1,85 @@
+<% content_for :title, "Tool format audio" %>
+
+<div class="audio-page source-video-page" data-controller="tool-format-audio">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">Tool format audio</h1>
+      <p class="audio-page-sub">Cắt hoặc lặp audio từ folder nguồn sang folder đích theo số giây đã chọn</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="alert alert-warning"
+         data-tool-format-audio-target="unsupportedMessage"
+         style="display:none">
+      Your browser does not support folder access. Please use Chrome or Edge on macOS.
+    </div>
+
+    <div class="source-video-grid">
+      <div class="form-section">
+        <div class="form-section-title">Folder audio nguồn</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->tool-format-audio#chooseSourceFolder">
+          Choose Source Audio Folder
+        </button>
+        <div class="source-video-status" data-tool-format-audio-target="sourceStatus">
+          Chưa chọn folder nguồn.
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Folder audio đích</div>
+        <button type="button"
+                class="btn btn-outline"
+                data-action="click->tool-format-audio#chooseOutputFolder">
+          Choose Output Folder
+        </button>
+        <div class="source-video-status" data-tool-format-audio-target="outputStatus">
+          Chưa chọn folder đích.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Số giây cần cắt</div>
+      <input type="number"
+             class="form-control"
+             min="1"
+             max="3600"
+             step="0.1"
+             value="6"
+             data-tool-format-audio-target="secondsInput">
+      <div class="text-muted text-sm mt-1">
+        Audio dài hơn sẽ lấy đúng số giây đầu. Audio ngắn hơn sẽ lặp lại nội dung gốc cho đủ số giây. Không xoá khoảng trắng trong audio.
+      </div>
+    </div>
+
+    <div class="source-video-actions">
+      <button type="button"
+              class="btn btn-success"
+              data-action="click->tool-format-audio#formatAudios"
+              data-tool-format-audio-target="formatButton"
+              disabled>
+        Format Audios
+      </button>
+      <span class="text-muted text-sm" data-tool-format-audio-target="status"></span>
+    </div>
+
+    <div class="form-section" data-tool-format-audio-target="resultPanel" style="display:none">
+      <div class="form-section-title">Result</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>Source filename</th>
+              <th>Output filename</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody data-tool-format-audio-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

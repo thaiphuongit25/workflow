@@ -1,0 +1,41 @@
+<% content_for :title, "History video" %>
+
+<div class="audio-page source-video-page" data-controller="history-video">
+  <div class="audio-page-header">
+    <div>
+      <h1 class="audio-page-title">History video</h1>
+      <p class="audio-page-sub">Quản lý video source đã dùng trong Ghép video</p>
+    </div>
+  </div>
+
+  <div class="source-video-layout">
+    <div class="source-video-actions">
+      <button type="button"
+              class="btn btn-outline"
+              data-action="click->history-video#loadHistory">
+        Refresh
+      </button>
+      <span class="text-muted text-sm" data-history-video-target="status"></span>
+    </div>
+
+    <div class="form-section">
+      <div class="form-section-title">Used source videos</div>
+      <div class="source-video-table-wrap">
+        <table class="source-video-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Source filename</th>
+              <th>Source folder</th>
+              <th>Output filename</th>
+              <th>Keyword</th>
+              <th>Copied at</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody data-history-video-target="resultBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

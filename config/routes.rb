@@ -23,6 +23,23 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :audio_splits, only: %i[new create show] do
+    member do
+      get :outputs
+    end
+  end
+
+  resource :prompt_formatter, only: :show
+  resource :source_video, only: :show
+  resource :source_video_clip, only: :create
+  resource :source_audio_clip, only: :create
+  resource :source_audio, only: :show
+  resource :split_video, only: %i[show create]
+  resource :tool_format_audio, only: :show
+  resource :ghep_video, only: :show
+  resource :rename_source, only: :show
+  resources :history_videos, only: %i[index create destroy]
+
   resources :favorite_voices, only: %i[create destroy]
 
   # API credential (single per user)
